@@ -222,7 +222,9 @@ then run `Tools&Scripts\Confluence Mirror\Export-ConfluenceMirror.ps1` once — 
 a fresh PC has the register but not the page copies (needs `Tools&Scripts\Jira ticket scraper\jira-config.json`;
 the Atlassian token works for Confluence too; ~25 s).
 
-- [ ] **Review the drafts in `confluence-triage.csv`, starting with the 13 whose reason starts "Check:"**: ALS
+- [x] **Done 2026-12-01 (`bae412ac`):** all 61 confirmed with Joost — 41 keep, 19 skip, 1 stale. Roles follow web
+      app decision 9: `General` by default, `Engineering` only for the PSU PCB, V6-to-C6 and core-update pages.
+      Original item: **Review the drafts in `confluence-triage.csv`, starting with the 13 whose reason starts "Check:"**: ALS
       Canada Waters template still in use (2 pages); `svn.skalar.com` URL on "Creating a new project"; Korea Soil
       setup unfinished?; the two 2022 diluter-upgrade pages vs the Diluter Upgrade Kit; whether the A/B approval
       rule page belongs in the search; Beer in Details slips; Crucible Weighing TBDs; Single pHEC in Details
