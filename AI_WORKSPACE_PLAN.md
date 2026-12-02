@@ -234,10 +234,15 @@ the Atlassian token works for Confluence too; ~25 s).
       EC criterion "0.475 ± 1" on Soil Dual pHEC and multi-probe (Single says ± 0.05); Beer default rack sizes
       contradict each other and Beer in Details; two cut-off sentences in BOD Dual Bridge in Details;
       "Create a new project" links into the personal space `~maciej`.
-- [ ] **Indexer source for the mirror** (`robotics-ai-web`): read `confluence-mirror\`, search only `keep` rows
+- [x] **Indexer source for the mirror** (`robotics-ai-web`): read `confluence-mirror\`, search only `keep` rows
       with `triaged_by` filled, cite the Confluence URL, and handle the boilerplate every setup page repeats
       (install tools, plugin path, create project) so it does not crowd results. Add test questions to
-      `search-eval/questions.yaml`.
+      `search-eval/questions.yaml`. Done 2026-12-01 (web `f09b2d2`, workspace `f7c699fd`): 7 new questions all at
+      place 1-2, earlier top 8 unchanged. Identical sections are collapsed at search time; near-identical ones
+      (per-template DiluterConfiguration) are left, they differ per template.
+- [ ] **The server needs the Confluence copies** (git-ignored). Recommended: the server runs the export itself
+      with its own read-only Confluence token before each index build. Needs Joost's decision on the token.
+- [ ] Check the `proposed` answers of g35-g41 in `search-eval/questions.yaml`.
 - [ ] Decide the lowest role for the proposed Route 3 folders (How-tos, System Write-ups, Lab Handovers) and
       add them as sources.
 - [ ] Ask the PM whether `draft` knowledge-base pages should stay searchable.
