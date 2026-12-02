@@ -245,7 +245,7 @@ the Atlassian token works for Confluence too; ~25 s).
       run the export, check the "changed since triage" list and the diff, commit copies + register.
 - [x] **Template filter** (2026-12-02): a `template` column in the triage register; the search tool takes the
       robot's template and leaves out other templates' guides (Waters user never gets the BOD guide).
-- [ ] Check the `proposed` answers of g35-g41 in `search-eval/questions.yaml`.
+- [x] Check the `proposed` answers of g35-g42 in `search-eval/questions.yaml`. Confirmed by Joost 2026-12-02.
 - [ ] Decide the lowest role for the proposed Route 3 folders (How-tos, System Write-ups, Lab Handovers) and
       add them as sources.
 - [ ] Ask the PM whether `draft` knowledge-base pages should stay searchable.
