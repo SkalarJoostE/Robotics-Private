@@ -240,8 +240,11 @@ the Atlassian token works for Confluence too; ~25 s).
       `search-eval/questions.yaml`. Done 2026-12-01 (web `f09b2d2`, workspace `f7c699fd`): 7 new questions all at
       place 1-2, earlier top 8 unchanged. Identical sections are collapsed at search time; near-identical ones
       (per-template DiluterConfiguration) are left, they differ per template.
-- [ ] **The server needs the Confluence copies** (git-ignored). Recommended: the server runs the export itself
-      with its own read-only Confluence token before each index build. Needs Joost's decision on the token.
+- [x] **The server needs the Confluence copies.** Decided 2026-12-02 (option B, web app decision 23): the copies are
+      committed to the workspace weekly, the server only pulls; no Confluence account on the server. Weekly step:
+      run the export, check the "changed since triage" list and the diff, commit copies + register.
+- [x] **Template filter** (2026-12-02): a `template` column in the triage register; the search tool takes the
+      robot's template and leaves out other templates' guides (Waters user never gets the BOD guide).
 - [ ] Check the `proposed` answers of g35-g41 in `search-eval/questions.yaml`.
 - [ ] Decide the lowest role for the proposed Route 3 folders (How-tos, System Write-ups, Lab Handovers) and
       add them as sources.
