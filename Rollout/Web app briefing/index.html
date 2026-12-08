@@ -4,39 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Web App Briefing</title>
+<meta name="claude:search" content="A status briefing on the Robotics-AI web app: what is built, what is needed from IT and the company before a pilot, how the hybrid search and the AI engine work, the stack, the open decision on where roles are managed, and answers to common technical questions. A drawing shows how one search runs; a small bar chart shows measured search times.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* VOICE work: a briefing to study before a meeting; conclusion first, then the answers, then the detail
-   IDEA a crib sheet: the ask, two ready answers in the margin of a mechanism drawing, then the reference behind them
-   PICTURE the path of one question through the search: AI's queries, two searches, the merge, eight passages
-   COLOUR black and white with one mint field carrying the ask and the key figure; mint as ink at night
+/* VOICE work: a status briefing for colleagues; conclusion first, then how it works, then the reference
+   IDEA a project status sheet: what is needed on top, the mechanism drawn, then the answers behind it
+   PICTURE the path of one question through the search: the AI's queries, two searches, the merge, eight passages
+   COLOUR black and white with one mint field carrying what is needed and the key figures; mint as ink at night
    TYPE Space Grotesk 700 for titles and figures, Inter for text
-   LAYOUT laptop: title and ask over a full-width mint band; diagram full width; answers in two columns. phone: stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--soft:light-dark(#4a4a4a,#b5b5b5);--line:light-dark(#d9d9d9,#2c2c2c);--mint:#b8f5d0;--mintink:light-dark(#0b0b0b,#b8f5d0);--field:light-dark(#b8f5d0,#11241a);--card:light-dark(#f4f4f4,#161616)}
+   LAYOUT laptop: title and needs over a full-width mint band; diagram full width; answers in two columns. phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--soft:light-dark(#4a4a4a,#b5b5b5);--line:light-dark(#d9d9d9,#2c2c2c);--field:light-dark(#b8f5d0,#11241a);--card:light-dark(#f4f4f4,#161616)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.fig-num{font-family:"Space Grotesk","Segoe UI",sans-serif;letter-spacing:-.02em}
+h1,h2,h3,.big{font-family:"Space Grotesk","Segoe UI",sans-serif;letter-spacing:-.02em}
 h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
 h2{font-size:clamp(26px,3.2vw,34px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
 h3{font-size:19px;line-height:1.25;margin:22px 0 6px}
 p{margin:0 0 12px;max-width:70ch}
+a{color:inherit}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.lead{font-size:18px;color:var(--soft);max-width:62ch}
+.lead{font-size:18px;color:var(--soft);max-width:64ch}
 .nav{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:14px}
-.nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.nav a{text-decoration:none;border-bottom:1px solid var(--line)}
 .nav a:hover{border-color:var(--ink)}
 @media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:2}}
-.ask{background:var(--field)}
-.ask .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px 36px}
-.ask h3{margin-top:0}
-.ask ul{margin:0;padding-left:18px}
-.ask li{margin-bottom:4px}
-.big{font-family:"Space Grotesk",sans-serif;font-size:clamp(40px,6vw,64px);line-height:1;font-weight:700}
+.need{background:var(--field)}
+.need .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px 36px}
+.need h3{margin-top:0}
+.need ul{margin:0;padding-left:18px}
+.need li{margin-bottom:4px}
+.big{font-size:clamp(40px,6vw,64px);line-height:1;font-weight:700}
 figure{margin:0}
 .diagram{overflow-x:auto;border-top:2px solid var(--ink);padding-top:16px}
 .diagram svg{display:block;width:100%;min-width:720px;height:auto;color:var(--ink)}
@@ -44,9 +46,9 @@ figcaption{font-size:14px;color:var(--soft);margin-top:8px;max-width:80ch}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 48px;margin-top:28px}
 .qa{border-top:2px solid var(--ink);padding-top:14px}
 .qa .q{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:20px;line-height:1.25;margin-bottom:10px}
-.say{background:var(--field);padding:14px 16px;margin:0 0 12px}
-.say p{margin:0}
-.say p+p{margin-top:8px}
+.key{background:var(--field);padding:14px 16px;margin:0 0 12px}
+.key p{margin:0}
+.key p+p{margin-top:8px}
 .tag{font-size:13px;font-weight:600;color:var(--soft);margin:14px 0 4px}
 .bars{display:grid;gap:10px;margin:10px 0 6px}
 .bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;align-items:center;gap:10px;font-size:14px}
@@ -58,7 +60,6 @@ figcaption{font-size:14px;color:var(--soft);margin-top:8px;max-width:80ch}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
 th{font-weight:600;border-bottom:2px solid var(--ink)}
-td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 .parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px 48px}
 .part{border-top:2px solid var(--ink);padding-top:14px}
@@ -78,18 +79,18 @@ code{font-size:14px;overflow-wrap:anywhere;background:var(--card);padding:1px 4p
 <body>
 
 <header class="band"><div class="wrap">
-  <h1>The web app is built. What is left is access, an API key and a few decisions.</h1>
-  <p class="lead">Briefing for the project meeting: what we built, why it was built that way, and ready answers to the questions that come up. Written 4 December 2026 from the code, the decisions file and measurements on the development PC.</p>
+  <h1>The web app is built. What is left before a pilot is access, an API account and a few decisions.</h1>
+  <p class="lead">Status of the Robotics-AI web app on 8 December 2026: what it needs, how the search and the AI engine work, what it is built with, and answers to the questions that come up. From the code, the decisions file and measurements on the development PC.</p>
 </div></header>
 
-<section class="band ask" id="ask"><div class="wrap">
-  <h2>What to ask for on Tuesday</h2>
+<section class="band need" id="needed"><div class="wrap">
+  <h2>What is needed for a pilot</h2>
   <div class="grid">
     <div>
       <h3>From IT</h3>
       <ul>
-        <li>The app registration in Entra ID for the Microsoft sign-in (the request is written: <code>docs/entra-app-registration.md</code>)</li>
-        <li>A Windows server (virtual machine) inside the network that can reach SVN</li>
+        <li>An app registration in Entra ID for the Microsoft sign-in (what it must contain is under "The app registration" in <code>docs/server.md</code>)</li>
+        <li>A Windows server (virtual machine) inside the network that can reach SVN, and an account for the web app with the right to run as a service</li>
         <li>Outside access without VPN: the Entra application proxy, or the route IT prefers</li>
         <li>A read-only SVN account and a read-only Bitbucket key for that server</li>
       </ul>
@@ -97,7 +98,7 @@ code{font-size:14px;overflow-wrap:anywhere;background:var(--card);padding:1px 4p
     <div>
       <h3>From the company</h3>
       <ul>
-        <li>A company API account at Anthropic with a monthly spend limit (the subscription cannot be used for colleagues)</li>
+        <li>A company API account at Anthropic with a monthly spend limit (a personal subscription cannot be used for colleagues)</li>
         <li>The monthly budgets: per person and in total. The software uses €25 and €500 until decided</li>
         <li>Which departments get which role, for a small pilot group</li>
       </ul>
@@ -113,9 +114,12 @@ code{font-size:14px;overflow-wrap:anywhere;background:var(--card);padding:1px 4p
 <nav class="nav" aria-label="Sections">
   <a href="#search">How the search works</a>
   <a href="#vector">Why no vector database</a>
-  <a href="#yesterday">What we did on 3 December</a>
-  <a href="#questions">Other questions</a>
-  <a href="#terms">Words he may use</a>
+  <a href="#engine">How the AI is called</a>
+  <a href="#stack">Stack</a>
+  <a href="#built">Built for the server</a>
+  <a href="#roles">Open: where roles are managed</a>
+  <a href="#questions">Common questions</a>
+  <a href="#terms">Terms</a>
   <a href="#sources">Where it is written down</a>
 </nav>
 
@@ -130,39 +134,33 @@ code{font-size:14px;overflow-wrap:anywhere;background:var(--card);padding:1px 4p
         <text x="85" y="152" text-anchor="middle" font-weight="600">Question</text>
         <text x="85" y="172" text-anchor="middle">"Hoe vaak vervang je</text>
         <text x="85" y="189" text-anchor="middle">het YSI-membraan?"</text>
-
         <rect x="205" y="115" width="170" height="100" fill="none" stroke="currentColor" stroke-width="1.5"/>
         <text x="290" y="142" text-anchor="middle" font-weight="600">The AI writes queries</text>
         <text x="290" y="164" text-anchor="middle">short, in English:</text>
         <text x="290" y="182" text-anchor="middle">"YSI membrane replacement"</text>
         <text x="290" y="200" text-anchor="middle">and searches again if needed</text>
-
         <rect x="430" y="20" width="270" height="120" fill="#b8f5d0" stroke="currentColor" stroke-width="1.5"/>
         <text x="565" y="46" text-anchor="middle" font-weight="600" fill="#0b0b0b">Search by meaning (vectors)</text>
         <text x="565" y="68" text-anchor="middle" fill="#0b0b0b">query turned into 1,024 numbers</text>
         <text x="565" y="86" text-anchor="middle" fill="#0b0b0b">compared with all 13,387 passages</text>
         <text x="565" y="104" text-anchor="middle" fill="#0b0b0b">in memory, every one: exact</text>
         <text x="565" y="124" text-anchor="middle" fill="#0b0b0b" font-weight="600">best 50 by meaning</text>
-
         <rect x="430" y="190" width="270" height="120" fill="none" stroke="currentColor" stroke-width="1.5"/>
         <text x="565" y="216" text-anchor="middle" font-weight="600">Search by keywords (BM25)</text>
         <text x="565" y="238" text-anchor="middle">SQLite's full-text index (FTS5)</text>
         <text x="565" y="256" text-anchor="middle">exact terms: 90103065, 00x05,</text>
         <text x="565" y="274" text-anchor="middle">error numbers, order numbers</text>
         <text x="565" y="294" text-anchor="middle" font-weight="600">best 50 by keywords</text>
-
         <rect x="755" y="115" width="150" height="100" fill="none" stroke="currentColor" stroke-width="1.5"/>
         <text x="830" y="142" text-anchor="middle" font-weight="600">Merge</text>
         <text x="830" y="164" text-anchor="middle">Reciprocal Rank</text>
         <text x="830" y="182" text-anchor="middle">Fusion: high in both</text>
         <text x="830" y="200" text-anchor="middle">lists wins</text>
-
         <rect x="950" y="115" width="140" height="100" fill="none" stroke="currentColor" stroke-width="2.5"/>
         <text x="1020" y="142" text-anchor="middle" font-weight="600">8 passages</text>
         <text x="1020" y="164" text-anchor="middle">numbered, back</text>
         <text x="1020" y="182" text-anchor="middle">to the AI, which</text>
         <text x="1020" y="200" text-anchor="middle">answers and cites</text>
-
         <line x1="160" y1="165" x2="201" y2="165" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
         <polyline points="375,150 405,150 405,80 426,80" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
         <polyline points="375,180 405,180 405,250 426,250" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a)"/>
@@ -178,61 +176,132 @@ code{font-size:14px;overflow-wrap:anywhere;background:var(--card);padding:1px 4p
 
   <div class="two">
     <div class="qa">
-      <div class="q">"What technique are you using to search?"</div>
-      <div class="say">
-        <p><strong>Say:</strong> "Hybrid search. Every passage of our knowledge is stored twice: as an embedding, a vector of 1,024 numbers that captures its meaning, and in a keyword index. A search runs both: semantic search, comparing the question's vector with every passage's vector, and keyword search with BM25, the standard ranking for full-text search. The two rankings are merged with Reciprocal Rank Fusion."</p>
-        <p>"And the AI does the searching itself: it writes short English search queries, also for a Dutch question, and searches again when the results don't fit. That is often called agentic RAG."</p>
+      <div class="q">Which search technique is used?</div>
+      <div class="key">
+        <p>Hybrid search. Every passage is stored twice: as an embedding, a vector of 1,024 numbers that captures its meaning, and in a keyword index. A search runs both: semantic search, comparing the query's vector with every passage's vector, and keyword search with BM25, the standard ranking for full-text search. The two rankings are merged with Reciprocal Rank Fusion.</p>
+        <p>The AI does the searching itself: it writes short English queries, also for a Dutch question, and searches again when the results don't fit. This is often called agentic RAG.</p>
       </div>
       <div class="tag">Why two techniques</div>
       <p>Meaning-search finds "replace the syringe" when the page says "installing a syringe". Keyword search finds what meaning-search is bad at: article numbers, action codes, error numbers, order numbers. Each catches the other's misses.</p>
-      <div class="tag">If he asks about the SQL part</div>
-      <p>The index is one SQLite file. The keywords are searched by SQLite's own full-text module (FTS5) with BM25 ranking, the heading of a passage counting double. The vectors are read from that file once and kept in memory, where comparing them is fastest.</p>
+      <div class="tag">The SQL part</div>
+      <p>The index is one SQLite file with its own schema. Keywords are searched by SQLite's own full-text module (FTS5) with BM25 ranking, the heading of a passage counting double. The vectors are read from that file once and kept in memory, where comparing them is fastest.</p>
     </div>
     <div class="qa">
-      <div class="q">"Where do the vectors come from?"</div>
-      <div class="say">
-        <p><strong>Say:</strong> "From an open embedding model, bge-m3, that runs on our own server. It is multilingual, and no text is sent to anyone to build the index."</p>
+      <div class="q">Where do the vectors come from?</div>
+      <div class="key">
+        <p>From an open embedding model, bge-m3, that runs on the server itself through ONNX Runtime. It is multilingual, and no text is sent anywhere to build the index.</p>
       </div>
       <div class="tag">How a page gets into the index</div>
-      <p>Every page is cut at its headings into passages of at most 1,024 tokens. Each passage gets its vector from bge-m3 and goes into the keyword index. A page keeps a fingerprint, so a rebuild only processes pages that changed: the last update embedded 3 pages in 16 seconds.</p>
-      <div class="tag">What is in it today</div>
+      <p>Every page is cut at its headings into passages of at most 1,024 tokens. Each passage gets its vector from bge-m3 and goes into the keyword index. A page keeps a fingerprint (a checksum of its text), so a rebuild only processes pages that changed: an update of three changed pages took 16 seconds.</p>
+      <div class="tag">What is in it</div>
       <p>2,601 pages and 13,387 passages: the knowledge base, solved cases and lab questions, known template issues, an index card per delivered order (1,276), the Confluence setup pages that passed review, and the feature dossiers, which only Engineering and Admin see.</p>
     </div>
   </div>
 </div></section>
 
 <section class="band alt" id="vector"><div class="wrap">
-  <h2>We do use vectors. We don't use a vector database, because at our size it adds a server and no accuracy</h2>
+  <h2>Vectors are used; a vector database is not, because at this size it adds a server and no accuracy</h2>
   <div class="two" style="margin-top:12px">
     <div class="qa">
-      <div class="q">"Why don't you use a vector database for the RAG?"</div>
-      <div class="say">
-        <p><strong>Say:</strong> "We do use vectors; we just don't need a separate database for them. A vector database stores the same vectors and is fast at millions of them because it only checks part of them: an approximate search. We have 13,387, and comparing the question with every single one takes 8.5 milliseconds. So our search is exact, and simpler: one file, no extra server."</p>
-        <p>"Approximate search can also miss results when you filter, and we filter on role and template on every search. Checking everything has no such problem."</p>
+      <div class="q">Why no vector database?</div>
+      <div class="key">
+        <p>A vector database stores the same vectors and is fast at millions of them because it only checks part of them: an approximate search, usually with an HNSW index. There are 13,387 here, and comparing a query with every single one takes 8.5 milliseconds. So the search is exact, and simpler: one file, no extra server.</p>
+        <p>An approximate index can also miss results when combined with filters, and every search here filters on role and template. Checking everything has no such problem.</p>
       </div>
-      <div class="tag">Your memory of it was right, with one correction</div>
-      <p>The accuracy point is about the approximate index a vector database uses to be fast, especially combined with filters. It is not that vectors themselves are less accurate: we use them.</p>
+      <div class="tag">What the trade-off really is</div>
+      <p>Vectors themselves are not less accurate. The accuracy cost sits in the shortcut a vector database takes to be fast, and it grows when that shortcut is combined with filtering.</p>
     </div>
     <div class="qa">
-      <div class="q">"But it will grow over time."</div>
-      <div class="say">
-        <p><strong>Say:</strong> "It would have to grow about seven times before one search takes a tenth of a second, and the AI takes around twenty seconds to write the answer anyway. And the search sits behind one interface in the code, so adding a vector store later is a contained change, not a rebuild."</p>
+      <div class="q">And when the knowledge grows?</div>
+      <div class="key">
+        <p>It would have to grow about seven times before one search takes a tenth of a second, while the AI takes around twenty seconds to write an answer. The search sits behind one interface, so a vector store (Microsoft.Extensions.VectorData with a SQLite or Qdrant connector, for example) can be added later as a contained change.</p>
       </div>
       <div class="tag">Time of one exact search, measured on the development PC</div>
       <div class="bars" id="bars"></div>
-      <p class="note">The web app's own comparison loop on random vectors, 4 December 2026. Memory grows with it: about 4 KB per passage, so 55 MB today and 410 MB at 100,000. Growth comes mostly from new cases, lab questions and orders: by estimate tens of pages a month, not tens of thousands.</p>
+      <p class="note">The web app's own comparison loop on random vectors, 4 December 2026. Memory grows with it: about 4 KB per passage, so 55 MB today and 410 MB at 100,000. Growth comes mostly from new cases, lab questions and orders: by estimate tens of pages a month.</p>
     </div>
   </div>
 </div></section>
 
-<section class="band" id="yesterday"><div class="wrap">
-  <h2>On 3 December we made it installable, released and kept up to date</h2>
-  <p class="lead">Four pieces. Each says what it is in plain words, why it was done this way, and the sentence to use.</p>
+<section class="band" id="engine"><div class="wrap">
+  <h2>The AI runs as an agent, Claude Code, behind the web app's own interface</h2>
+  <div class="two" style="margin-top:12px">
+    <div class="qa">
+      <div class="q">How does the back end talk to the AI?</div>
+      <div class="key">
+        <p>There is no AI framework in between: no Semantic Kernel, no LangChain. For each question the back end starts Claude Code, Anthropic's agent program, as a child process (<code>ClaudeCodeEngine</code>, behind the interface <code>IAnswerEngine</code>). The command line sets the model, the tools it may use, a cost ceiling and, for a follow-up, the session to continue. The question goes in on standard input; the answer comes back as a stream of JSON events, which drive the live progress and the cost ledger.</p>
+      </div>
+      <div class="tag">The prompts</div>
+      <p>Plain Markdown files compiled into the program: <code>knowledge.md</code> for general questions, with one paragraph per role, and <code>deep-dive.md</code>, added on top of the workspace's own CLAUDE.md for order questions.</p>
+      <div class="tag">The tools</div>
+      <p>The search is offered as an MCP tool hosted in the back end itself (<code>ModelContextProtocol.AspNetCore</code>), reachable only from the server and only with the token of a running question. An order question gets Claude Code's own Read, Grep and Glob in restricted mode, and the log reader when there are logs.</p>
+    </div>
+    <div class="qa">
+      <div class="q">Why not IChatClient?</div>
+      <div class="key">
+        <p>IChatClient connects code to a model; every tool the model may use is a function you write yourself. For general questions that is one function, the search, which already exists: those questions could move to IChatClient as a contained job, and the model becomes a setting. For order questions it would mean building file tools, the loop, memory handling, sessions and the read-only guarantee: in effect an own Claude Code. Claude Code brings the tools; with IChatClient you build them yourself.</p>
+      </div>
+      <div class="tag">Other vendors</div>
+      <p>The swap point is <code>IAnswerEngine</code>, one level above IChatClient. OpenAI's Codex CLI and Google's Gemini CLI are agents of the same kind and speak MCP, so the search tool would work with them unchanged; the workspace procedures already work with Copilot and Codex too.</p>
+      <p>A drawing of the four situations, today and with IChatClient: <a href="https://claude.ai/artifact/CoCdW5Q4hHLLDWcfn4edVB">IChatClient vs Claude Code</a>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="stack"><div class="wrap">
+  <h2>Built on the same stack as Skalar's other applications</h2>
+  <div class="scroll">
+    <table class="stack">
+      <thead><tr><th style="width:26%">Part</th><th>Built with</th><th>Counterpart in Microsoft.Extensions.AI</th></tr></thead>
+      <tbody id="stack-rows"></tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="band" id="built"><div class="wrap">
+  <h2>Built for the server, and where each part stands</h2>
+  <p class="lead">Each part says what it is, why it was done this way, and its status on 8 December.</p>
   <div class="parts" id="parts"></div>
 </div></section>
 
-<section class="band alt" id="questions"><div class="wrap">
-  <h2>Other questions he may ask</h2>
+<section class="band alt" id="roles"><div class="wrap">
+  <h2>Open decision: where roles are managed</h2>
+  <p class="lead">Sign-in goes through Microsoft either way. The open question is where roles are managed: in Entra ID, by IT or by the app's owner, or in an admin page inside the web app.</p>
+  <div class="scroll">
+    <table class="stack">
+      <thead><tr><th style="width:22%"></th><th>Roles in Entra ID (built)</th><th>Roles in an admin page of the web app</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Who changes a role</strong></td><td>IT, or the app's owner in the Entra admin centre</td><td>An Admin, in the web app</td></tr>
+        <tr><td><strong>To build</strong></td><td>Nothing</td><td>The admin page, the role read from the web app's own database, tests that only an Admin can change roles</td></tr>
+        <tr><td><strong>Where it is visible</strong></td><td>In Entra, alongside other access IT manages</td><td>In the web app's database</td></tr>
+        <tr><td><strong>Fits with</strong></td><td>Central access management by IT</td><td>Budgets and budget approvals, which need an admin page anyway</td></tr>
+        <tr><td><strong>Asked of IT</strong></td><td>The app roles, and ownership of the app registration and the enterprise application</td><td>Only the registration, and who may sign in at all</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="two">
+    <div class="qa">
+      <div class="q">Questions that decide it</div>
+      <ol>
+        <li>How do Skalar's other web applications handle users and roles: Entra groups and roles, or their own user management?</li>
+        <li>Does IT want to control access centrally, or is delegating it to the app's owner fine?</li>
+        <li>May everyone at Skalar sign in (as General), or only people let in, such as a pilot group?</li>
+        <li>Who besides the owner may hand out roles and budgets, for holidays and as a safeguard?</li>
+        <li>Should approving extra budget sit with whoever manages roles?</li>
+        <li>Is an admin page worth building before the pilot, or after it?</li>
+      </ol>
+    </div>
+    <div class="qa">
+      <div class="q">For the pilot, whatever the answer</div>
+      <div class="key">
+        <p>Start with Entra, which is built: IT makes the app's owner owner of both the app registration and the enterprise application, and the owner assigns the few pilot users. If an admin page is wanted, it follows after the pilot, together with budget management. Nothing in the pilot waits on this decision.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="questions"><div class="wrap">
+  <h2>Common questions</h2>
   <div class="scroll">
     <table class="stack">
       <thead><tr><th style="width:30%">Question</th><th>Answer</th></tr></thead>
@@ -241,22 +310,23 @@ code{font-size:14px;overflow-wrap:anywhere;background:var(--card);padding:1px 4p
   </div>
 </div></section>
 
-<section class="band" id="terms"><div class="wrap">
-  <h2>Words he may use, in one line each</h2>
+<section class="band alt" id="terms"><div class="wrap">
+  <h2>Terms, in one line each</h2>
   <dl class="terms" id="terms-list"></dl>
 </div></section>
 
-<section class="band alt" id="sources"><div class="wrap">
+<section class="band" id="sources"><div class="wrap">
   <h2>Where it is written down</h2>
   <div class="scroll">
     <table class="stack">
-      <thead><tr><th>What</th><th>Where</th></tr></thead>
+      <thead><tr><th>What</th><th>Where (robotics-ai-web repository, unless noted)</th></tr></thead>
       <tbody>
-        <tr><td>How the search works, and why no vector database</td><td>Decisions 6 and 8 in <code>robotics-ai-web/docs/decisions.md</code>; "How a search works" in <code>backend/README.md</code>; "The search (RAG)" on the Architecture page in Confluence</td></tr>
-        <tr><td>The sign-in</td><td>Decision 13; the request for IT in <code>docs/entra-app-registration.md</code></td></tr>
-        <tr><td>One program on the server, the API key, the install folder</td><td>Decision 28; <code>docs/server.md</code></td></tr>
-        <tr><td>Release branch, sync and the pause</td><td>Decision 29; <code>docs/server.md</code></td></tr>
-        <tr><td>The plan and the architecture for colleagues</td><td>Confluence, Robotics AI space: "Web application plan" and its child "Architecture", both updated 3 December</td></tr>
+        <tr><td>How the search works, and why no vector database</td><td>Decisions 6 and 8 in <code>docs/decisions.md</code>; "How a search works" in <code>backend/README.md</code>; "The search (RAG)" on the Architecture page in Confluence</td></tr>
+        <tr><td>Why Claude Code, and the alternative of IChatClient</td><td>Decisions 2 and 3</td></tr>
+        <tr><td>The sign-in, and what the app registration must contain</td><td>Decision 13; "The app registration" in <code>docs/server.md</code></td></tr>
+        <tr><td>One program on the server, the API key, the install folder, installing and updating</td><td>Decision 28; <code>docs/server.md</code></td></tr>
+        <tr><td>Release branch, nightly sync and the maintenance pause</td><td>Decision 29; <code>docs/server.md</code></td></tr>
+        <tr><td>The plan and the architecture for colleagues</td><td>Confluence, Robotics AI space: "Web application plan" and its child "Architecture"</td></tr>
       </tbody>
     </table>
   </div>
@@ -271,65 +341,82 @@ const sizes = [
   {n:'100,000', ms:72.4},
   {n:'500,000', ms:281.1},
 ];
-const max = 300;
 document.getElementById('bars').innerHTML = sizes.map(s =>
-  `<div class="bar"><b>${esc(s.n)}</b><div class="t"><div class="f${s.now ? ' now' : ''}" style="width:${Math.max(1.5, s.ms / max * 100)}%"></div></div><span>${s.ms.toLocaleString('en-GB', {minimumFractionDigits:1})} ms</span></div>`
+  `<div class="bar"><b>${esc(s.n)}</b><div class="t"><div class="f${s.now ? ' now' : ''}" style="width:${Math.max(1.5, s.ms / 300 * 100)}%"></div></div><span>${s.ms.toLocaleString('en-GB', {minimumFractionDigits:1})} ms</span></div>`
 ).join('');
+
+const stack = [
+  ['Back end', 'ASP.NET Core 10, laid out like toc-be: controllers, providers, services, repositories; ProblemDetails, IOptions, health check', ''],
+  ['Front end', 'React with Vite, Tailwind, TanStack Query and Biome, the stack and components of skalar-fe', ''],
+  ['Application data', 'SQLite through EF Core: users, conversations, budgets, the cost ledger', ''],
+  ['Talking to the AI', 'Claude Code as a child process, behind the web app\'s own IAnswerEngine', 'IChatClient (one level lower: a model, not an agent)'],
+  ['Embeddings', 'bge-m3 through Microsoft.ML.OnnxRuntime and Microsoft.ML.Tokenizers, behind the web app\'s own IEmbedder', 'IEmbeddingGenerator'],
+  ['Search index', 'Own schema in SQLite (Microsoft.Data.Sqlite): FTS5 for keywords, vectors compared in memory', 'Microsoft.Extensions.VectorData (IVectorStore)'],
+  ['Tools for the AI', 'MCP, with ModelContextProtocol.AspNetCore', ''],
+  ['Live progress', 'SignalR', ''],
+  ['Sign-in', 'Entra ID: MSAL in the page, JWT bearer validation in the back end', ''],
+  ['Logging, hosting', 'NLog to daily files; runs as a Windows service', ''],
+  ['Tests', 'xUnit v3, Moq, WebApplicationFactory integration tests: more than 350, run on every build', ''],
+];
+document.getElementById('stack-rows').innerHTML = stack.map(([a, b, c]) => `<tr><td><strong>${esc(a)}</strong></td><td>${esc(b)}</td><td>${esc(c)}</td></tr>`).join('');
 
 const parts = [
   {t:'Sign-in with the Skalar Microsoft account',
-   what:'Built and tested; switches on when IT gives two ids. Nothing changes until then.',
-   how:'The page sends you to Microsoft\'s own login page, the one used for Outlook and Teams. Microsoft gives the page a signed token that says who you are and which role you have; the page sends it with every request, and the back end checks the signature before it answers. Roles (General, Support, Engineering, Admin) are set in Entra ID by IT, also for whole groups; no role means General.',
-   why:'No passwords of our own to store or lose, and someone who leaves Skalar loses access automatically. The page never sees a password, and no secret is needed on our side.',
-   say:'"People log in with their normal Microsoft account; the role comes from Entra ID, so IT manages who gets in."'},
-  {t:'Confluence pages brought up to date',
-   what:'"Web application plan" and "Architecture", with a redrawn diagram.',
-   how:'The pages described the November design, before it was built: a router choosing between a cheap lane and an expensive one, and a job queue. What was built is simpler: one AI engine in two settings, and every conversation gets its own copy of the order, so nobody waits. Each feature now has its status, and the measured costs are on the plan page.',
-   why:'The pages are what colleagues and the manager read. They should match what exists.',
-   say:'"The Confluence pages show the design as built, with real costs."'},
-  {t:'Ready for a server: one program, one folder',
-   what:'A script builds everything into one folder; tried on this PC laid out exactly like the server.',
-   how:'On a PC the app is two programs: one serves the page, the other the back end. On the server it is one: the back end also hands out the page. The folder carries .NET inside it ("self-contained"), so IT installs no runtime. Settings for that one server live in a separate file that a new version never overwrites. The API key is kept in Windows\' own password store for the account the app runs as, and handed only to the AI processes. The app now writes log files, and can run as a Windows service: started by Windows itself, with nobody logged in.',
-   why:'One program on one address is the simplest thing to install, secure and support: one port, one firewall rule, and the sign-in returns to one place. A key in a settings file ends up in backups and screenshots; the password store keeps it encrypted.',
-   say:'"Installing is copying one folder and starting it. Updating is replacing that folder; data and settings stay."'},
+   status:'Built and tested; switches on when IT provides the two ids of the app registration.',
+   how:'The page sends the user to Microsoft\'s own login page, the one used for Outlook and Teams. Microsoft gives the page a signed token that says who the user is and which role they have; the page sends it with every request, and the back end checks the signature before it answers. Roles (General, Support, Engineering, Admin) are app roles in Entra ID, assigned by IT, also to whole groups; no role means General.',
+   why:'No passwords of its own to store or lose, and someone who leaves Skalar loses access automatically. The page never sees a password, and no client secret is needed.'},
+  {t:'One program in one install folder',
+   status:'Built and tried on a PC laid out like the server.',
+   how:'On a developer PC the app is two programs: one serves the page, one the back end. On the server it is one: the back end also serves the built page. The published folder carries .NET inside it ("self-contained"), so the server needs no runtime installed. Settings for that one server live in a separate file that a new version never overwrites. The API key is kept in the Windows Credential Manager of the account the app runs as, and handed only to the AI processes. Log files are kept outside the program folder.',
+   why:'One program on one address is the simplest to install, secure and support: one port, one firewall rule, one place the sign-in returns to. A key in a settings file ends up in backups and screenshots; the Credential Manager keeps it encrypted.'},
+  {t:'Installing, updating and going back',
+   status:'Being built: an install script that registers the Windows service and the nightly sync, updates in place and rolls back.',
+   how:'The same command installs the first time and updates afterwards: it stops the service, keeps the current version as the way back, copies in the new one with the server\'s own settings, starts the service and waits until it answers. A rollback switch puts the previous version back. The account needs Windows\'s "Log on as a service" right, which IT sets up.',
+   why:'An update should be one command, and a bad update undone with one more.'},
   {t:'A release branch and a nightly sync',
-   what:'The release branch exists on GitHub and Bitbucket; the sync was tested with a question running.',
+   status:'The release branch exists on GitHub and Bitbucket; the sync was tested with a question running.',
    how:'Daily work on the workspace (case write-ups, skills, instructions) goes on main. The server only reads a second line called release, which moves only when someone releases on purpose, with a script that first shows what would change. Each release is tagged, so going back is one command. Every night the server checks for a new release; if there is one it pauses new questions, waits for running ones to finish, updates its copy and the search index, and opens again. In the test that took 40 seconds.',
-   why:'The instructions and the case base steer every answer. A half-finished edit on main should not reach the lab the next morning; a release is the moment someone says "this is good".',
-   say:'"Colleagues get a tested state of the knowledge, updated at night; a bad update is rolled back with one command."'},
+   why:'The instructions and the case base steer every answer. A half-finished edit on main should not reach the lab the next morning; a release is the moment someone decides a state is good enough.'},
+  {t:'Claude Code pinned, and never updating itself',
+   status:'Done: version 2.1.318, the version every answer test has run on.',
+   how:'The back end depends on Claude Code\'s command-line options and output format, so it is tested with one version and warns if another is installed. It also starts Claude Code with its own updater switched off, so on the server the version only changes on purpose.',
+   why:'A change in the output format would otherwise reach the server unannounced.'},
 ];
 document.getElementById('parts').innerHTML = parts.map(p =>
-  `<div class="part"><h3>${esc(p.t)}</h3><p class="what">${esc(p.what)}</p><div class="tag">What it is</div><p>${esc(p.how)}</p><div class="tag">Why this way</div><p>${esc(p.why)}</p><div class="say"><p><strong>Say:</strong> ${esc(p.say)}</p></div></div>`
+  `<div class="part"><h3>${esc(p.t)}</h3><p class="what">${esc(p.status)}</p><div class="tag">What it is</div><p>${esc(p.how)}</p><div class="tag">Why this way</div><p>${esc(p.why)}</p></div>`
 ).join('');
 
 const qs = [
-  ['Can it change anything: SVN, Jira, order software?', 'No, for any role. The AI only gets tools that read: in a general question its only tool is the search; in a question about an order it can read files and robot logs, and nothing that runs a command or writes a file. The back end fetches order software itself, with a read-only SVN account.'],
-  ['Which AI does it use, and why not the API directly?', 'Claude, by Anthropic: Sonnet for general questions, Opus for orders and logs, the cheap Haiku to check answer tests. Everything runs through Claude Code, the same tool used in the workspace, because only that can work through order software and logs. One route means one way to count costs, show progress and test.'],
-  ['What does it cost, and how is it kept in check?', 'About €0.04 for a general question, about €0.30 for a first question about an order; follow-ups in a long order conversation cost more (€0.70 to €1.20). Every AI call is recorded with its cost. Each person has a monthly budget, the company has a total, and each question has a maximum. A question that starts within budget always finishes.'],
-  ['How do you know the answers are right?', 'Every answer shows its sources with their review status. Known lab and service questions are kept as answer tests: an admin runs them from a Tests tab, with the case\'s own write-up hidden, the order\'s software taken back to the version that had the fault, and the log the colleague sent. A small AI model checks each answer against the facts it must contain.'],
+  ['Can it change anything: SVN, Jira, order software?', 'No, for any role, and that is enforced by how the AI is run, not by instructions. A general question has one tool, the search. An order question runs in restricted mode with only read and search tools: no shell, no internet, no writing, confined to the conversation\'s own folder. The back end fetches order software itself with a read-only SVN account, and the server has no Jira access.'],
+  ['What can a prompt injection in a log or a file do?', 'At worst make that one answer wrong. There is no tool to run commands, write files or reach the internet, and the only output is the answer to the person who asked. Every answer shows its sources, and changes to software stay with Software Engineering.'],
+  ['Which AI does it use?', 'Claude, by Anthropic: Sonnet for general questions, Opus for orders and logs, the cheap Haiku to check answer tests. All through Claude Code, the same tool used in the Robotics-AI workspace.'],
+  ['What does it cost, and how is it kept in check?', 'About €0.04 for a general question and €0.30 for a first question about an order; follow-ups in a long order conversation cost more (€0.70 to €1.20). Every AI call is recorded with its cost. Each person has a monthly budget, the company a total, and each question a maximum. A question that starts within budget always finishes. Prompt caching keeps follow-ups affordable: a follow-up measured €0.67 with caching against €2.17 without.'],
+  ['How do you know the answers are right?', 'Real lab cases are replayed as they happened and graded automatically: the order\'s software goes back to the revision that had the fault, the case\'s own write-up is hidden, and the question goes in word for word with the log the lab sent. A small model checks the answer for the key facts a right answer must contain. Healthy controls ask the same question after the fix, to catch the AI inventing a fault. A full baseline run is planned before the pilot. The search has its own test set of real questions with known correct pages.'],
   ['Who can see what?', 'Each person sees their own conversations. The role decides how deep an answer goes: General gets knowledge, Support also orders and logs, Engineering also feasibility and implementation, Admin also everything else. Feature dossiers are for Engineering and Admin only.'],
-  ['Why SQLite and not SQL Server?', 'Nothing to install or run for a pilot. The code talks to the database through Entity Framework, so moving to SQL Server later is a change of driver, not a rewrite.'],
-  ['What happens to customer logs and data?', 'Questions, logs and the relevant parts of order software go to Anthropic through the company API account, as in the workspace today. Logs stay with their conversation; the copies of order software are removed after 30 days without a question. How long conversations are kept in total is still to decide.'],
-  ['What if the nightly update fails?', 'Questions are let through again whatever happened, and the pause also opens by itself after a set time. The log of every run is kept; the next night it tries again. A bad release is undone by releasing the previous one.'],
+  ['Why SQLite and not SQL Server?', 'Nothing to install or run for a pilot. The application data goes through EF Core, so moving to SQL Server later is a change of driver, not a rewrite.'],
+  ['What happens to customer logs and data?', 'Questions, logs and the relevant parts of order software go to Anthropic through the company API account, as in the workspace today. Logs stay with their conversation; copies of order software are removed after 30 days without a question. How long conversations are kept in total is still to decide.'],
+  ['Who maintains it?', 'It follows the structure and build rules of toc-be and the stack of skalar-fe, so it is familiar to the team. More than 350 automated tests run on every build, and every design decision is written down with its reasons and alternatives. The AI part sits behind one interface; the rest is a normal ASP.NET application. A review by a developer from the team before the pilot, and a second owner during it, are welcome.'],
   ['Is it secure from outside?', 'The server sits inside the network and only makes outgoing connections. People from outside come in through Microsoft\'s sign-in (the application proxy), so nothing is opened in the firewall. The maintenance pause and the search tool only answer calls from the server itself.'],
-  ['What is still left to build?', 'Thumbs up or down on answers (before the pilot), registering the Windows service with an install script, and the checklist for IT. Sharing a conversation and a fuller dashboard come later.'],
+  ['What is still left to build?', 'Thumbs up or down on answers (before the pilot), finishing the install script, and the checklist for IT. Sharing a conversation and a fuller dashboard come later. To decide: the prompt-cache lifetime and how long an order conversation may grow before the page warns about its cost.'],
 ];
 document.getElementById('qtable').innerHTML = qs.map(([q, a]) => `<tr><td><strong>${esc(q)}</strong></td><td>${esc(a)}</td></tr>`).join('');
 
 const terms = [
-  ['RAG', 'Retrieval-augmented generation: first find the relevant passages in our own knowledge, then let the AI answer from them, citing them.'],
+  ['RAG', 'Retrieval-augmented generation: first find the relevant passages in the company\'s own knowledge, then let the AI answer from them, citing them.'],
   ['Embedding / vector', 'A list of numbers (1,024 here) that captures what a text means; texts with similar meaning get similar numbers.'],
-  ['Semantic search', 'Search by meaning: compare the question\'s vector with the passages\' vectors.'],
+  ['Semantic search', 'Search by meaning: compare the query\'s vector with the passages\' vectors.'],
   ['BM25', 'The standard way to rank full-text keyword matches: rare words and repeated hits count more.'],
   ['Full-text index (FTS5)', 'SQLite\'s built-in keyword index; finds every passage with a given word without reading them all.'],
   ['Hybrid search', 'Semantic and keyword search together, merged into one ranking.'],
   ['Reciprocal Rank Fusion', 'A simple, standard way to merge two rankings: a passage high in both lists ends up on top.'],
   ['Vector database', 'A database built to store and search vectors (Qdrant, Pinecone, pgvector); pays off at millions of vectors.'],
   ['Approximate nearest neighbour (ANN, HNSW)', 'How a vector database stays fast: it checks only part of the vectors, at a small cost in accuracy.'],
-  ['Exact (brute-force) search', 'Comparing the question with every vector. What we do; exact, and fast enough at our size.'],
+  ['Exact (brute-force) search', 'Comparing the query with every vector. What the web app does; exact, and fast enough at this size.'],
+  ['Agent', 'A program that lets a model work in steps: the model asks for a tool, the program runs it and sends back the result, until the answer. Claude Code is one.'],
+  ['IChatClient', 'Microsoft\'s standard C# interface for sending messages to a chat model; any provider can sit behind it, and tools are functions you write.'],
   ['Agentic RAG / tool calling', 'The AI calls the search itself, writes its own queries and searches again if needed.'],
-  ['MCP', 'Model Context Protocol: the standard way an AI calls a tool, here our search.'],
-  ['Entra ID, app registration, app roles', 'Microsoft\'s sign-in service; the registration is the web app\'s entry in it; app roles are our four roles, assigned by IT.'],
+  ['MCP', 'Model Context Protocol: the standard way an AI calls a tool, here the search.'],
+  ['Entra ID, app registration, app roles', 'Microsoft\'s sign-in service; the registration is the web app\'s entry in it; app roles are the four roles, assigned by IT.'],
   ['Token (JWT)', 'The signed note Microsoft gives after login, saying who someone is and their role.'],
   ['Self-contained build', 'The program with .NET packed in, so the server needs nothing installed for it.'],
   ['Windows service', 'A program Windows starts itself at boot and restarts after a crash, with nobody logged in.'],

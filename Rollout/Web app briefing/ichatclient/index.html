@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IChatClient vs Claude Code</title>
+<meta name="claude:search" content="An explainer comparing Microsoft's IChatClient interface with running Claude Code as an agent behind a web app. A switchable architecture drawing shows a general question and an order deep dive, today and with IChatClient, and which parts would have to be built. Ends with a comparison table and a short summary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* VOICE work: a technical explainer; exact and calm
+   IDEA an architect's sheet: one exact drawing of the set-up, switched between four situations
+   PICTURE the server and the far-away model, with the middleman and the tools; yellow marks what is still to build
+   COLOUR white, black, concrete planes for other vendors' software, safety yellow only on "to build"; night #1a1a19
+   TYPE Hanken Grotesk 500/700 throughout
+   LAYOUT modest title, the switch and the drawing full width, then short facts in columns, a table, the answer */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededeb);--soft:light-dark(#555555,#a9a9a4);--line:light-dark(#d8d8d4,#3a3a37);--plane:light-dark(#d8d8d4,#33332f);--paper:light-dark(#ffffff,#1a1a19);--yellow:#ffe600;--yink:#111111}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hanken Grotesk","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;letter-spacing:-.02em;font-weight:700;margin:0 0 12px;max-width:22ch;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}
+.lead{color:var(--soft);font-size:18px;max-width:60ch}
+.switch{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 14px}
+.switch button{font:500 15px/1.2 inherit;font-family:inherit;color:var(--ink);background:transparent;border:1.5px solid var(--ink);padding:11px 14px;min-height:44px;cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.switch button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.sheet{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:14px 0 10px}
+.draw{overflow-x:auto}
+.draw svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:start;margin-top:10px}
+.cap p{margin:0;font-size:16px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sw{width:16px;height:12px;border:1.5px solid var(--ink);display:inline-block}
+.sw.plane{background:var(--plane)}
+.sw.ours{background:var(--paper)}
+.sw.build{background:var(--yellow);border-style:dashed;border-color:var(--yink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px}
+.fact{border-top:2px solid var(--ink);padding-top:12px}
+.fact h3{font-size:19px;line-height:1.25;margin:0 0 8px}
+.fact p{font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}
+th{border-bottom:2px solid var(--ink);font-weight:700}
+td.mark{background:var(--yellow);color:var(--yink)}
+code{font-size:14px;background:var(--plane);padding:1px 5px;overflow-wrap:anywhere}
+.say{border-left:6px solid var(--yellow);padding:4px 0 4px 18px;margin:0}
+.say p{font-size:18px;max-width:72ch}
+.one{font-weight:700;font-size:20px}
+.alt{background:light-dark(#f4f4f2,#21211f)}
+@media(max-width:600px){.cap{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+  <h1>IChatClient is a phone line to a model. Claude Code is the assistant at the desk.</h1>
+  <p class="lead">The model is far away and only sees the messages it is sent. Whatever reads files, searches and keeps going sits on our server: Claude Code today, or code we write ourselves with IChatClient.</p>
+
+  <div class="switch" role="group" aria-label="Situation shown in the drawing">
+    <button type="button" id="s-gen-now" data-s="genNow">General question, today</button>
+    <button type="button" id="s-gen-icc" data-s="genIcc">General question, with IChatClient</button>
+    <button type="button" id="s-deep-now" data-s="deepNow">Deep dive, today</button>
+    <button type="button" id="s-deep-icc" data-s="deepIcc">Deep dive, with IChatClient</button>
+  </div>
+
+  <figure class="sheet" style="margin:0">
+    <div class="draw" id="draw"></div>
+    <figcaption class="cap">
+      <p id="caption"></p>
+      <div class="legend">
+        <span><i class="sw plane"></i>Anthropic's or Microsoft's software</span>
+        <span><i class="sw ours"></i>our own code</span>
+        <span><i class="sw build"></i>still to build</span>
+      </div>
+    </figcaption>
+  </figure>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Three facts that make the rest follow</h2>
+  <div class="facts">
+    <div class="fact">
+      <h3>The model sees only the message</h3>
+      <p>Claude runs at Anthropic. It has no access to our disk, the workspace, CLAUDE.md or any order. It knows about them only because something on our server put them in a message.</p>
+    </div>
+    <div class="fact">
+      <h3>A tool is a function someone has to run</h3>
+      <p>When the model "uses a tool" it only writes a request: please read file X, please search for Y. A program on our server does it and sends the result back. Claude Code brings those programs; with IChatClient we write them as C# functions.</p>
+    </div>
+    <div class="fact">
+      <h3>Two different models</h3>
+      <p>The chat model (Claude, ChatGPT) reads, decides and writes. The embedding model, bge-m3 on our server, is a calculator: our search code gives it the search words and gets 1,024 numbers back. It never decides or calls anything.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What moving to IChatClient would take</h2>
+  <div class="scroll">
+    <table class="stack">
+      <thead><tr><th style="width:18%">Kind of question</th><th>What the model may do</th><th>Already built</th><th>Still to build</th><th style="width:16%">Size</th></tr></thead>
+      <tbody>
+        <tr><td><strong>General question</strong></td><td>One function: search</td><td>The search code and the embedding model, the instructions (<code>knowledge.md</code>), the cost ledger</td><td>Offer the search as a function, choose the provider class (Anthropic, OpenAI or a local model), keep the conversation for follow-ups, read the token counts per provider</td><td>Contained: the model becomes a setting</td></tr>
+        <tr><td><strong>Deep dive</strong></td><td>Read and search through order software and logs, dozens of steps, read-only</td><td>Only the instructions and the order checkout</td><td class="mark">Read CLAUDE.md and the skills into the message, file tools, the loop, what to do when the conversation outgrows the model's memory, prompt caching, sessions, the read-only guarantee</td><td>Large: our own Claude Code, kept up to date by us</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:14px;color:var(--soft)">Other vendors have their own agents of the Claude Code kind: OpenAI's Codex CLI and Google's Gemini CLI both run without a screen and speak MCP. Behind our own interface, <code>IAnswerEngine</code>, either could replace Claude Code with a new engine class, without rebuilding the tools.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>The DA2 demo and the Robotics-AI web app do the same thing, except who runs the loop</h2>
+  <div class="scroll">
+    <table class="stack">
+      <thead><tr><th style="width:24%"></th><th>DA2, MCP branch</th><th>Robotics-AI web app</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Who runs the loop</strong></td><td>Semantic Kernel, inside the DA2 back end</td><td>Claude Code, started per question</td></tr>
+        <tr><td><strong>Model</strong></td><td>A setting: OpenAI, Anthropic or Ollama</td><td>Claude, per kind of question</td></tr>
+        <tr><td><strong>Tools</strong></td><td>MCP: the instrument's own tools, plus a file plugin of its own</td><td>MCP: our search; for deep dives Claude Code's file tools and the log reader</td></tr>
+        <tr><td><strong>Document search</strong></td><td>Self-built keyword index over the PDF manuals</td><td>Self-built keywords plus meaning (vectors)</td></tr>
+        <tr><td><strong>Vector database</strong></td><td>No</td><td>No</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>In short</h2>
+  <blockquote class="say">
+    <p>With IChatClient we still build what the model is allowed to do, as functions. For general questions that is one function, our search, which we already have, so moving those to IChatClient is a small job and makes the model a setting. For deep dives it is a whole toolset plus the loop and memory around it: basically our own Claude Code. That is why deep dives stay on Claude Code, behind our own interface, where Codex or Gemini could take its place.</p>
+    <p class="one">Claude Code brings the tools; with IChatClient you build them yourself.</p>
+  </blockquote>
+</div></section>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// A box: x, y, w, h, kind ('plane' vendor, 'ours' our code, 'build' still to build), lines (first is bold).
+const box = (x, y, w, h, kind, lines) => {
+  const fill = kind === 'plane' ? 'var(--plane)' : kind === 'build' ? '#ffe600' : 'var(--paper)';
+  const ink = kind === 'build' ? '#111111' : 'currentColor';
+  const dash = kind === 'build' ? ' stroke-dasharray="7 5"' : '';
+  const text = lines.map((t, i) => `<text x="${x + 14}" y="${y + 26 + i * 20}" fill="${ink}" font-size="${i ? 13.5 : 15}" font-weight="${i ? 400 : 700}">${esc(t)}</text>`).join('');
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${kind === 'build' ? '#111111' : 'currentColor'}" stroke-width="1.5"${dash}/>${text}`;
+};
+const arrow = (x1, y1, x2, y2, label, lx, ly, both) =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"${both ? ' marker-start="url(#ah)"' : ''}/>` +
+  (label ? `<text x="${lx}" y="${ly}" font-size="13" fill="currentColor">${esc(label)}</text>` : '');
+
+const frame = inner => `<svg viewBox="0 0 960 430" role="img" aria-labelledby="caption" font-family="Hanken Grotesk, Segoe UI, sans-serif">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+  <text x="20" y="22" font-size="13" font-weight="700" fill="currentColor">OUR SERVER</text>
+  <rect x="14" y="32" width="640" height="388" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
+  <text x="704" y="22" font-size="13" font-weight="700" fill="currentColor">FAR AWAY</text>
+  ${box(34, 60, 170, 86, 'ours', ['Our back end', 'the question,', 'the instructions'])}
+  ${inner}
+</svg>`;
+
+const claudeModel = box(704, 110, 236, 96, 'plane', ['Claude model', 'at Anthropic', 'sees only the messages']);
+const anyModel = box(704, 80, 236, 156, 'plane', ['Any chat model', 'Claude (Anthropic)', 'ChatGPT (OpenAI)', 'a local model (Ollama)', 'one setting decides which']);
+const search = box(250, 300, 190, 96, 'ours', ['Our search code', 'meaning + keywords,', 'best 8 passages']);
+const embed = box(462, 300, 172, 96, 'ours', ['bge-m3', 'embedding model:', 'text in, numbers out']);
+
+const states = {
+  genNow: {
+    cap: 'A general question today. Claude Code sits in the middle with no file tools at all: its only tool is our search, which it reaches over MCP. When the model asks for a search, Claude Code calls our search code, and the search code asks the embedding model for the numbers.',
+    svg: frame(
+      box(250, 60, 384, 146, 'plane', ['Claude Code, knowledge setting', 'carries the messages back and forth', 'only tool: our search (over MCP)', 'runs the loop until the answer']) +
+      claudeModel + search + embed +
+      arrow(204, 103, 246, 103) + arrow(638, 150, 700, 150, 'messages', 643, 140, true) +
+      arrow(345, 206, 345, 296, 'asks for a search', 354, 258) + arrow(440, 348, 458, 348)
+    ),
+  },
+  genIcc: {
+    cap: 'A general question with IChatClient. Only the middleman changes: Microsoft\'s IChatClient carries the messages, and its function calling runs our search as an ordinary C# function. The search code and the embedding model are exactly the same, and the chat model becomes a setting.',
+    svg: frame(
+      box(250, 60, 384, 146, 'plane', ['IChatClient + function calling', 'Microsoft\'s phone line to a model', 'runs the C# function the model asks for', 'our search, offered as one function']) +
+      anyModel + search + embed +
+      arrow(204, 103, 246, 103) + arrow(638, 150, 700, 150, 'messages', 643, 140, true) +
+      arrow(345, 206, 345, 296, 'calls our C# function', 354, 258) + arrow(440, 348, 458, 348) +
+      `<text x="250" y="414" font-size="13" fill="currentColor">same code as today</text>`
+    ),
+  },
+  deepNow: {
+    cap: 'An order question today. The back end checks the order out first; then Claude Code reads CLAUDE.md into the message, offers its own Read, Grep and Glob, and does the reading on our disk whenever the model asks, twenty or thirty times, in read-only mode.',
+    svg: frame(
+      box(250, 60, 384, 196, 'plane', ['Claude Code, deep dive', 'puts CLAUDE.md and the skills in the message', 'its own tools: Read, Grep, Glob, log reader', 'the loop, dozens of steps', 'memory handling, sessions for follow-ups', 'restricted mode: it can only read']) +
+      claudeModel +
+      box(250, 300, 384, 96, 'ours', ['On our disk', 'the order copy (checked out by our back end),', 'the robot log, the workspace']) +
+      arrow(204, 103, 246, 103) + arrow(638, 150, 700, 150, 'messages', 643, 140, true) +
+      arrow(442, 256, 442, 296, 'reads when asked', 452, 282)
+    ),
+  },
+  deepIcc: {
+    cap: 'An order question with IChatClient. The phone line is there, but nobody reads the workspace, offers file tools or keeps the loop going. All of that, in yellow, would be ours to build and keep up to date: a home-made Claude Code.',
+    svg: frame(
+      box(250, 60, 384, 96, 'plane', ['IChatClient + function calling', 'carries the messages,', 'runs whatever functions we wrote']) +
+      anyModel +
+      box(250, 176, 384, 220, 'build', ['To build ourselves', 'read CLAUDE.md and the skills into the message', 'file tools: read, search, find', 'the long loop and its limits', 'when the conversation outgrows the model', 'prompt caching, sessions for follow-ups', 'the read-only guarantee (security-critical)', 'keeping all of it up to date']) +
+      arrow(204, 103, 246, 103) + arrow(638, 120, 700, 140, 'messages', 646, 112, true) +
+      arrow(442, 156, 442, 172)
+    ),
+  },
+};
+
+const draw = document.getElementById('draw');
+const caption = document.getElementById('caption');
+const buttons = [...document.querySelectorAll('.switch button')];
+const show = key => {
+  const s = states[key] || states.genNow;
+  draw.innerHTML = s.svg;
+  caption.textContent = s.cap;
+  for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.s === key));
+  try { localStorage.setItem('icc-view', key); } catch (e) {}
+};
+for (const b of buttons) b.addEventListener('click', () => show(b.dataset.s));
+let start = 'genNow';
+try { start = localStorage.getItem('icc-view') || start; } catch (e) {}
+show(states[start] ? start : 'genNow');
+}
+</script>
+</body>
+</html>
