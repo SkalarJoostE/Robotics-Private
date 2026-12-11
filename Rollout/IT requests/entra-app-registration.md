@@ -11,8 +11,9 @@ This page is the request to IT: what to create, and what to send back.
 1. **App registrations → New registration**
    - Name: `Robotics-AI`
    - Supported account types: **Accounts in this organizational directory only** (Skalar only, single tenant).
-   - Redirect URI: platform **Single-page application (SPA)**, `http://localhost:5173`.
-     This is the development address. The server's address is added here later, when the web app moves to a server.
+   - Redirect URI: platform **Single-page application (SPA)**, `http://localhost:5173` (the development address), and
+     the server's address `http://<server>:5190` once the server from the other request (`server.md`) has a name.
+     The outside address is added later, when there is one.
 
 2. **Expose an API**
    - Application ID URI: accept the proposed `api://<application (client) id>`.
@@ -28,10 +29,10 @@ This page is the request to IT: what to create, and what to send back.
 
    | Display name | Value | Description |
    |---|---|---|
-   | General | `General` | Knowledge questions. |
-   | Support | `Support` | General, plus questions about an order with its logs. |
-   | Engineering | `Engineering` | Support, plus feasibility and implementation detail. |
-   | Admin | `Admin` | Engineering, plus all conversations, budgets and the answer tests. |
+   | General | `General` | Questions about robots, orders and logs; no implementation detail. |
+   | Support | `Support` | General, plus full technical detail (settings, sequences, code). |
+   | Engineering | `Engineering` | Support, plus feasibility and implementation. |
+   | Admin | `Admin` | Engineering, plus all conversations, feedback, budgets and the answer tests. |
 
    Someone who signs in without a role is treated as General.
 
@@ -75,6 +76,8 @@ on a development machine):
   "Scope": "access_as_user"
 }
 ```
+
+On the server they go in `app\appsettings.Local.json` instead (`docs/server.md` in robotics-ai-web).
 
 Restart the back end. The page then shows **Sign in with Microsoft**, and every request carries the user's Microsoft
 token; the development sign-in is no longer used.
